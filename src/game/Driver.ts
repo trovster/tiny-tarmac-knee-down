@@ -10,7 +10,7 @@ const STYLE = { reach: 3.5, look: 0.35, grip: 0.86, brakes: 0.66 }
 /** The fastest round a curve of 1 / radius with this much grip. */
 export const fastest = (grip: number, curve: number) => curve > 1e-4 ? Math.min(90, Math.sqrt(grip / curve)) : 90
 
-/** Rides one bike round the racing line: brakes before the corners, pulls out to pass, and tucks in down the straights. */
+/** Rides one bike round the racing line: brakes before the corners, pulls out to pass, and boosts down the straights. */
 export class Driver {
   readonly bike: Bike
   private line: RacingLine
@@ -61,7 +61,7 @@ export class Driver {
     return {
       steer, throttle: over < 0 ? clamp(0.35 - over * 0.5, 0, 1) : 0,
       brake: over > 1 && bike.wash < 0.45 ? clamp(over * 0.24, 0.15, 1) * clamp(1.5 - lean * 1.6, 0, 1) : 0,
-      tuck: clear && over < -1.5 && Math.abs(steer) < 0.34 && lean < 0.34 && bike.v > 16 ? 1 : 0,
+      boost: clear && over < -1.5 && Math.abs(steer) < 0.34 && lean < 0.34 && bike.v > 16 ? 1 : 0,
     }
   }
 }

@@ -3,7 +3,7 @@ import { after, beforeEach, test } from 'node:test'
 import { modules } from './harness.mjs'
 const { server, result: [{ TRACKS }, { Track, BRIDGE }, { Bike, BIKES, BIKE }, { Race, MANNERS, RIVALS, starsFor, ordinal }, Storage] } = await modules(['game/Tracks', 'game/Track', 'game/Bike', 'game/Race', 'game/Storage'])
 after(() => server.close())
-const DT = 1 / 120, tracks = TRACKS.map(def => new Track(def)), GO = { steer: 0, throttle: 1, brake: 0, tuck: 0 }
+const DT = 1 / 120, tracks = TRACKS.map(def => new Track(def)), GO = { steer: 0, throttle: 1, brake: 0, boost: 0 }
 const store = new Map()
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
 beforeEach(() => store.clear())
@@ -46,11 +46,11 @@ test('no bike gets past the barriers, whatever it does', () => {
   let seed = 7
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
   for (const t of tracks) for (const def of BIKES) {
-    const c = new Bike(t, def); c.reset(0, 0); c.nerve = 1
+    const c = new Bike(t, def); c.reset(0, 0); c.charge = 1
     let drive = GO
     for (let i = 0; i < 120 * 60; i++) {
-      if (i % 40 === 0) drive = { steer: Math.round(rand() * 2 - 1), throttle: rand() > 0.1 ? 1 : 0, brake: rand() > 0.85 ? 1 : 0, tuck: rand() > 0.6 ? 1 : 0 }
-      if (i % 900 === 0) c.nerve = 1
+      if (i % 40 === 0) drive = { steer: Math.round(rand() * 2 - 1), throttle: rand() > 0.1 ? 1 : 0, brake: rand() > 0.85 ? 1 : 0, boost: rand() > 0.6 ? 1 : 0 }
+      if (i % 900 === 0) c.charge = 1
       c.step(DT, drive)
       assert.ok(Number.isFinite(c.x + c.z + c.v + c.yaw) && Math.abs(c.d) < t.edgeAt(c.s) && t.distance(c.x, c.z) < t.edge, `${t.def.name} ${def.name}`)
       assert.ok(c.v < BIKE.top * 1.3)
@@ -64,9 +64,9 @@ test('leaning takes a moment, and turns the bike more the further it goes', () =
   assert.ok(soon.lean > 0 && soon.lean < 0.6 && later.lean > soon.lean, `${soon.lean} then ${later.lean}`)
 })
 test('braking upright is fine, and braking while leaning right over is not', () => {
-  const upright = ride(0.8, { ...GO, throttle: 0, brake: 1 }), lean = { set: { lean: 1 }, v: 32 }, over = ride(0.8, { steer: 1, throttle: 0, brake: 1, tuck: 0 }, lean)
+  const upright = ride(0.8, { ...GO, throttle: 0, brake: 1 }), lean = { set: { lean: 1 }, v: 32 }, over = ride(0.8, { steer: 1, throttle: 0, brake: 1, boost: 0 }, lean)
   assert.ok(!upright.falls && upright.v < 10); assert.ok(over.falls === 1 && over.oops === 'brakes')
-  const c = ride(0.12, { steer: 1, throttle: 0, brake: 1, tuck: 0 }, lean); assert.ok(c.wash > 0 && !c.falls)
+  const c = ride(0.12, { steer: 1, throttle: 0, brake: 1, boost: 0 }, lean); assert.ok(c.wash > 0 && !c.falls)
   for (let i = 0; i < 60; i++) c.step(DT, GO); assert.ok(!c.wash && !c.falls, 'letting go in time saves it')
 })
 test('no rival has your colour or your number', () => {
@@ -75,11 +75,12 @@ test('no rival has your colour or your number', () => {
     assert.ok(me.colour === colour && me.number === number && rest.every(r => r.colour !== colour && r.number !== number))
   }
 })
-test('a knee on the road fills your nerve, and tucking in spends it on speed', () => {
+test('a knee on the road fills your boost, which is spent on speed', () => {
   const down = ride(0.4, { ...GO, steer: 1 }, { set: { lean: 1 } }), straight = ride(0.4, GO)
-  assert.ok(down.knee === 1 && down.nerve > 0.05 && down.scraped > 0.2, `nerve: ${down.nerve}`); assert.ok(!straight.nerve && !straight.knee)
-  const quick = ride(1.5, { ...GO, tuck: 1 }, { set: { nerve: 1 } }), plain = ride(1.5, GO), low = ride(0.4, { ...GO, steer: 1, tuck: 1 })
-  assert.ok(quick.v > plain.v + 3 && quick.nerve < 0.6, `${quick.v} against ${plain.v}`)
+  assert.ok(down.knee === 1 && down.charge > 0.05 && down.scraped > 0.2, `boost: ${down.charge}`); assert.ok(!straight.charge && !straight.knee)
+  const quick = ride(1.5, { ...GO, boost: 1 }, { set: { charge: 1 } }), plain = ride(1.5, GO), low = ride(0.4, { ...GO, steer: 1, boost: 1 }, { set: { charge: 1 } }), empty = ride(1.5, { ...GO, boost: 1 })
+  assert.ok(quick.v > plain.v + 3 && quick.charge < 0.6, `${quick.v} against ${plain.v}`)
+  assert.ok(empty.v === plain.v && !empty.boosting, 'an empty gauge does nothing')
   assert.ok(low.lean < down.lean - 0.3, 'not while leaning')
 })
 test('grass slows you down, and leaning on it is a mistake', () => {
@@ -124,7 +125,7 @@ test('bikes on the bridge and under it miss each other, and bikes on the same ro
 })
 test('driving backwards over the line is not a lap', () => {
   const race = new Race(tracks[0], { manners: 0 }); race.racers.length = 1; race.countdown = 0
-  for (let i = 0; i < 120 * 20; i++) { const r = Math.floor(i / 300) % 2; race.step(DT, { steer: 0, throttle: r ? 0 : 0.6, brake: r ? 1 : 0, tuck: 0 }) }
+  for (let i = 0; i < 120 * 20; i++) { const r = Math.floor(i / 300) % 2; race.step(DT, { steer: 0, throttle: r ? 0 : 0.6, brake: r ? 1 : 0, boost: 0 }) }
   assert.equal(race.player.laps.length, 0)
 })
 test('everyone finishes every race, and ruder is faster', () => {

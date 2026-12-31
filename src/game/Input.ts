@@ -1,10 +1,10 @@
 import type { Ride } from './Bike'
 
-export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'tuck' | 'reset' | 'pause' | 'mute'
+export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'boost' | 'reset' | 'pause' | 'mute'
 const KEYS: Record<string, Control> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'throttle', KeyW: 'throttle', ArrowDown: 'brake', KeyS: 'brake',
-  Space: 'tuck', KeyT: 'tuck', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute',
+  Space: 'boost', KeyB: 'boost', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute',
 }
 
 /** Keys and pointers are separate sources, so releasing one finger never releases another. */
@@ -15,7 +15,7 @@ export class Input implements Ride {
   steer = 0
   throttle = 0
   brake = 0
-  tuck = 0
+  boost = 0
 
   constructor(listen = true) {
     if (!listen) return
@@ -57,13 +57,13 @@ export class Input implements Ride {
   isHeld(c: Control) { return (this.held.get(c)?.size ?? 0) > 0 }
   consume(c: Control) { const pressed = this.actions.has(c); this.actions.delete(c); return pressed }
   clear() {
-    this.held.clear(); this.actions.clear(); this.steer = this.throttle = this.brake = this.tuck = 0
+    this.held.clear(); this.actions.clear(); this.steer = this.throttle = this.brake = this.boost = 0
     if (typeof document !== 'undefined') document.querySelectorAll('.pressed').forEach(el => el.classList.remove('pressed'))
   }
   /** Call once per step. Steering eases towards the held key, and faster back to the middle. */
   update(dt: number) {
-    this.tuck = this.isHeld('tuck') ? 1 : 0; this.brake = this.isHeld('brake') ? 1 : 0
-    this.throttle = this.isHeld('throttle') || this.tuck && !this.brake ? 1 : 0 // one thumb can't hold two pedals
+    this.boost = this.isHeld('boost') ? 1 : 0; this.brake = this.isHeld('brake') ? 1 : 0
+    this.throttle = this.isHeld('throttle') || this.boost && !this.brake ? 1 : 0 // one thumb can't hold two pedals
     const target = (this.isHeld('right') ? 1 : 0) - (this.isHeld('left') ? 1 : 0), rate = target === 0 || Math.sign(target) !== Math.sign(this.steer) ? 9 : 5.5
     this.steer += Math.sign(target - this.steer) * Math.min(Math.abs(target - this.steer), rate * dt)
   }

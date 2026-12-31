@@ -8,7 +8,7 @@
 <br>
 [Find out more](https://games.trovster.com/tiny-tarmac/knee-down/)
 
-Six motorbikes, six circuits, and a lot of leaning. Put a knee on the road and your nerve fills up. Tuck in down the straights and it's spent on going faster than you should.
+Six motorbikes, six circuits, and a lot of leaning. Put a knee on the road and your boost fills up. Use it down the straights to go faster than you should.
 
 One of the Tiny Tarmac **Two Wheels** games: racing on motorbikes, set in the same small world as [Tiny Tarmac](https://games.trovster.com/tiny-tarmac/).
 
@@ -16,8 +16,8 @@ One of the Tiny Tarmac **Two Wheels** games: racing on motorbikes, set in the sa
 
 Start at the back, and finish in the top three to open the next track. A motorbike turns by leaning, and it takes a moment to lean, so start before the bend does.
 
-- **Knee down:** lean right over at speed and your knee touches the road, which fills your nerve.
-- **Tuck in:** lie flat on the tank to go faster for as long as your nerve lasts. You can't lean as far while you're down there, so sit up before the corner.
+- **Knee down:** lean right over at speed and your knee touches the road, which fills your boost.
+- **Boost:** your rider lies flat on the tank and goes faster for as long as it lasts. You can't lean as far while they're down there, so let go before the corner.
 - **Brakes:** use them before the bend, while you're upright. Grab them when you're leaning and the front wheel starts to go. Let go in time and it comes back. Don't, and you fall off.
 - **Falling off** costs a few seconds. You also do it by leaning on the grass, hitting a wall quickly, or running into the back of somebody.
 - **Tow:** right behind another bike the air is thin, and it pulls you along. Pull out and pass.
@@ -54,7 +54,7 @@ Each track has three stars, for winning against three kinds of rival. A harder w
 | Lean | ← → or A D | Left thumb |
 | Go | ↑ or W | Go |
 | Brake | ↓ or S | Brake |
-| Tuck in | Space | Tuck |
+| Boost | B or Space | Boost |
 | Back to the middle of the road | R | ↻ |
 | Pause / mute | P or Escape / M | Buttons |
 

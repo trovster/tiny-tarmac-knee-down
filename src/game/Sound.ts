@@ -68,12 +68,12 @@ export class Sound {
   setActive(active: boolean) { this.drive.gain.setTargetAtTime(active ? 1 : 0, this.ctx.currentTime, 0.12); if (active) void this.ctx.resume() }
   update(c: Bike) {
     const t = this.ctx.currentTime, set = (p: AudioParam, value: number, ease = 0.06) => p.setTargetAtTime(value, t, ease)
-    const speed = Math.min(1.2, Math.abs(c.v) / BIKE.top), push = c.throttle, gears = Math.min(5.8, speed * 6), note = (IDLE + Math.floor(gears) * 14 + (gears % 1) * 96 + push * 12 + (c.brave ? 16 : 0)) * c.def.pitch
+    const speed = Math.min(1.2, Math.abs(c.v) / BIKE.top), push = c.throttle, gears = Math.min(5.8, speed * 6), note = (IDLE + Math.floor(gears) * 14 + (gears % 1) * 96 + push * 12 + (c.boosting ? 16 : 0)) * c.def.pitch
     for (const o of this.voices) set(o.osc.frequency, note * o.scale, 0.04)
     set(this.rattle.frequency, note / 2); set(this.engineFilter.frequency, 420 + note * 6 + push * 500, 0.08); set(this.engineGain.gain, 0.06 + push * 0.05 + speed * 0.02, 0.08)
     set(this.road.gain, speed * 0.05 + (c.grass ? 0.06 : 0)); set(this.squeal.gain, c.slide * 0.1, 0.04); set(this.screech.gain, c.wash * 0.06, 0.04)
     set(this.rumble.gain, c.kerb && c.v > 3 ? 0.11 : 0, 0.02); set(this.rumbleOsc.frequency, 14 + Math.abs(c.v) * 1.5)
-    set(this.whoosh.gain, c.brave ? 0.18 : Math.max(c.tucked * speed * 0.1, c.tow * 0.07), 0.05)
+    set(this.whoosh.gain, c.boosting ? 0.18 : Math.max(c.tucked * speed * 0.1, c.tow * 0.07), 0.05)
     set(this.scrape.gain, c.knee ? 0.12 : c.down > 0 && c.v > 3 ? 0.3 : 0, 0.03)
   }
   private tone(type: Wave, from: number, to: number, length: number, level: number, delay = 0) {

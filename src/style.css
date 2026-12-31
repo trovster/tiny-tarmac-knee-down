@@ -77,8 +77,8 @@ body:not(.touch) .touch-controls { display: none; }
 .steer, .pedals { position: absolute; bottom: calc(var(--gap) + var(--b)); display: flex; align-items: flex-end; gap: clamp(8px, 1.6vmin, 16px); }
 .steer { left: calc(var(--gap) + var(--l)); }
 .pedals { right: calc(var(--gap) + var(--r)); display: grid; grid-template-columns: auto auto; }
-.pad.tuck { grid-column: 2; }
-.pad.tuck { color: var(--coral); }
+.pad.boost { grid-column: 2; }
+.pad.boost { color: var(--coral); }
 .pad.reset { position: absolute; right: calc(var(--gap) + var(--r)); top: calc(var(--gap) * 2 + var(--t) + clamp(44px, 7.4vmin, 60px)); width: clamp(44px, 7.4vmin, 60px); height: clamp(44px, 7.4vmin, 60px); font-size: clamp(20px, 3.4vmin, 28px); }
 /* Title */
 .title { isolation: isolate; display: grid; grid-template-columns: 1fr minmax(0, min(50vw, 640px)); align-items: center; gap: 0 3vw; padding: calc(var(--gap) + var(--t)) calc(4vw + var(--r)) calc(var(--gap) + var(--b)) calc(4vw + var(--l)); transition: opacity .25s; }

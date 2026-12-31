@@ -19,7 +19,7 @@ import { TRACKS } from './Tracks'
 const STEP = 1 / 120
 const ROUTES = TRACKS.map(def => new Track(def))
 /** Vibration, in milliseconds on, off, on… */
-const FEEL = { kerb: [18, 34], knee: [10, 26], wash: [40, 20], brave: [24, 16], knock: [60], crash: [160, 40, 90, 60, 50], go: [70] }
+const FEEL = { kerb: [18, 34], knee: [10, 26], wash: [40, 20], boost: [24, 16], knock: [60], crash: [160, 40, 90, 60, 50], go: [70] }
 /** What there is to say about it. */
 const OOPS: Record<Oops, string[]> = {
   brakes: ['Not the brakes!', 'Brakes. Mid-bend. Again', 'The front has left'], grass: ['Grass is slippery', 'Lovely lawn', 'Grass, one. You, nil'],
@@ -208,7 +208,7 @@ export class Game {
     if (this.mode === 'playing') {
       this.announce(dt)
       this.sound?.update(bike); this.ui.update(race)
-      this.haptics.loop(bike.wash > 0.3 ? FEEL.wash : bike.brave ? FEEL.brave : bike.knee ? FEEL.knee : bike.kerb && bike.v > 6 ? FEEL.kerb : undefined)
+      this.haptics.loop(bike.wash > 0.3 ? FEEL.wash : bike.boosting ? FEEL.boost : bike.knee ? FEEL.knee : bike.kerb && bike.v > 6 ? FEEL.kerb : undefined)
       if (player.finish && (this.ending += dt) > 2.2) this.finish()
     }
     if (this.mode === 'results' && this.home !== (this.home = race.racers.filter(r => r.finish).length)) this.ui.order(race)
@@ -235,12 +235,12 @@ export class Game {
       this.falls = bike.falls; this.sound?.play('fall'); this.haptics.play(FEEL.crash); this.view.shake(0.8)
       const why = OOPS[bike.oops!]; this.ui.toast(why[(bike.falls - 1) % why.length], true)
     } else if (bike.wash > 0.4 && bike.braking) this.warn('Off the brakes!')
-    if (race.time > 3) this.tip('lean', 'Lean right over: a knee down fills your nerve')
-    if (bike.nerve > 0.3 && !bike.curve && Math.abs(bike.lean) < 0.2 && bike.v > 20 && !bike.tucked) this.tip('tuck', touch ? 'Straight ahead? Hold Tuck' : 'Straight ahead? Hold Space to tuck in')
+    if (race.time > 3) this.tip('lean', 'Lean right over: a knee down fills your boost')
+    if (bike.charge > 0.3 && !bike.curve && Math.abs(bike.lean) < 0.2 && bike.v > 20 && !bike.boosting) this.tip('boost', touch ? 'Straight ahead? Hold Boost' : 'Straight ahead? Hold B to boost')
     if (race.time > 16) this.tip('brakes', 'Brake before the bend, never in it')
     if (bike.tow > 0.7) this.tip('tow', 'Tuck in behind for a tow, then pull out and pass')
-    if (bike.nerve >= 1 && !this.full) this.sound?.play('full')
-    this.full = bike.nerve >= 1
+    if (bike.charge >= 1 && !this.full) this.sound?.play('full')
+    this.full = bike.charge >= 1
     // Facing the wrong way, and getting further.
     this.wrong = Math.abs(bike.angle) > 2 && bike.v > 3 ? this.wrong + dt : 0
     if (this.wrong > 0.8) { this.wrong = -3; this.ui.toast('Other way!', true) }
@@ -263,7 +263,7 @@ export class Game {
     if (c.grass && c.v > 5 && some(34)) this.puffs.add(x, y, z, place === 'town' ? 0xb9afa3 : place === 'canyon' ? 0xcfae74 : 0x9aa35c, 0.13 + Math.random() * 0.22, 0.6, any() * 3, 2.2, any() * 3, 5) // grass and dirt
     if (c.knee && some(light === 'rain' ? 22 : 70)) { const k = model.spark(this.spot); this.puffs.add(k.x, c.y + 0.12, k.z, Math.random() < 0.6 ? 0xffc65a : 0xfff6e4, 0.07 + Math.random() * 0.06, 0.4, fx * c.v * 0.35 + any() * 4, 1.4 + Math.random() * 2.2, fz * c.v * 0.35 + any() * 4, 9) } // the knee
     if (c.down > 0 && c.v > 3 && some(80)) this.puffs.add(c.x + any(), c.y + 0.1, c.z + any(), Math.random() < 0.6 ? 0xffb04a : 0xfff0c0, 0.09, 0.45, fx * c.v * 0.5 + any() * 6, 2 + Math.random() * 3, fz * c.v * 0.5 + any() * 6, 9)
-    if ((c.tow > 0.4 || c.brave) && some(24)) { const o = any() * 1.6; this.puffs.add(c.x + fx * 1.8 + fz * o, c.y + 0.5 + Math.random() * 0.9, c.z + fz * 1.8 - fx * o, 0xffffff, 0.05, 0.3, fx * c.v * 0.25, 0, fz * c.v * 0.25) } // rushing air
+    if ((c.tow > 0.4 || c.boosting) && some(24)) { const o = any() * 1.6; this.puffs.add(c.x + fx * 1.8 + fz * o, c.y + 0.5 + Math.random() * 0.9, c.z + fz * 1.8 - fx * o, 0xffffff, 0.05, 0.3, fx * c.v * 0.25, 0, fz * c.v * 0.25) } // rushing air
   }
   private draw() { this.light.follow(this.view.focus, this.view.reach); this.renderer.render(this.scene, this.view.camera) }
   /** Lowers the resolution, a step at a time, if the device can't keep up. */

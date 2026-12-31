@@ -87,7 +87,7 @@ export class Race {
         r.bike.power = power * (1.012 - 0.012 * (i - 1)) * (1 - waits * ahead)
       }
       const auto = i > 0 || this.auto || r.finish > 0, drive = auto ? r.driver.drive(dt, bikes) : input
-      if (r.finish) { drive.throttle *= 0.5; drive.tuck = 0 }
+      if (r.finish) { drive.throttle *= 0.5; drive.boost = 0 }
       this.air(r.bike, bikes, dt)
       const before = r.bike.s
       r.bike.step(dt, drive)

@@ -1,8 +1,8 @@
 import { clamp, KERB, wrap } from './Track.ts'
 import type { Track } from './Track.ts'
 
-export interface Ride { steer: number; throttle: number; brake: number; tuck: number }
-export const COAST: Ride = { steer: 0, throttle: 0, brake: 0, tuck: 0 }
+export interface Ride { steer: number; throttle: number; brake: number; boost: number }
+export const COAST: Ride = { steer: 0, throttle: 0, brake: 0, boost: 0 }
 
 /** What every bike shares. */
 export const BIKE = {
@@ -18,11 +18,10 @@ export const BIKE = {
   /** How far over it has to be for the knee to touch, as a share of right over, and the slowest that works (m/s). */
   knee: { lean: 0.74, speed: 11 },
   /**
-   * Flat on the tank there's less wind: `top` and `push` are what that's worth by itself. A knee on the ground fills the rider's
-   * nerve by `fill` a second, and tucking in spends it, for `brave` and `shove` instead. A full bar lasts `lasts` seconds.
-   * Tucked in, it only leans `lean` as far.
+   * Boost: more push and more speed, flat on the tank. A knee on the ground fills the gauge by `fill` a second, and a full one lasts
+   * `lasts` seconds. The rider is tucked in, so the bike only leans `lean` as far.
    */
-  tuck: { top: 1.05, push: 3, brave: 1.15, shove: 13, lasts: 2.6, fill: 0.36, lean: 0.4 },
+  boost: { top: 1.15, push: 13, lasts: 2.6, fill: 0.36, lean: 0.4 },
   /** Braking while leaning: it's free up to `free`, then the front tyre lets go, in 1 / `rate` seconds or so. */
   wash: { free: 0.3, rate: 3.2, back: 2.2 },
   /** Falling off: how long it takes (s), and how long nobody can touch you afterwards. */
@@ -73,10 +72,9 @@ export class Bike {
   braking = false
   /** How far down behind the screen the rider is, 0 to 1. */
   tucked = 0
-  /** Tucked in, and spending nerve on it. */
-  brave = false
-  /** The nerve, 0 to 1. */
-  nerve = 0
+  boosting = false
+  /** The boost, 0 to 1. */
+  charge = 0
   /** Which knee is on the ground: 1 right, -1 left, 0 neither. `scraped` is for how long, all told (s). */
   knee = 0; scraped = 0
   /** How close the front tyre is to letting go: it has gone at 1. */
@@ -103,7 +101,7 @@ export class Bike {
 
   reset(s: number, d: number) {
     const p = this.track.beside(s, d)
-    Object.assign(this, { x: p.x, z: p.z, yaw: p.yaw, v: 0, lean: 0, steer: 0, throttle: 0, tucked: 0, brave: false, knee: 0, wash: 0, down: 0, slide: 0, hit: 0, tow: 0, braking: false, s: this.track.lap(s) })
+    Object.assign(this, { x: p.x, z: p.z, yaw: p.yaw, v: 0, lean: 0, steer: 0, throttle: 0, tucked: 0, boosting: false, knee: 0, wash: 0, down: 0, slide: 0, hit: 0, tow: 0, braking: false, s: this.track.lap(s) })
     this.settle()
   }
   get top() { return BIKE.top * this.def.top * this.power }
@@ -115,30 +113,30 @@ export class Bike {
   /** How much of the bike reaches out sideways across the road (m). */
   private get reach() { return Math.abs(Math.cos(this.angle)) * BIKE.halfWidth + Math.abs(Math.sin(this.angle)) * BIKE.halfLength }
 
-  step(dt: number, { steer, throttle, brake, tuck }: Ride) {
+  step(dt: number, { steer, throttle, brake, boost }: Ride) {
     this.ghost = Math.max(0, this.ghost - dt)
     if (this.down > 0) { this.tumble(dt); return }
     this.steer = steer; this.throttle = throttle; this.braking = brake > 0 && this.v > 0.5
-    const { tuck: T, wash: W } = BIKE, over = Math.abs(this.lean), speed = Math.abs(this.v)
+    const { boost: B, wash: W } = BIKE, over = Math.abs(this.lean), speed = Math.abs(this.v)
 
-    // Behind the screen, or not.
-    this.tucked += clamp((tuck > 0 && speed > 9 && !brake ? 1 : 0) - this.tucked, -6 * dt, 6 * dt)
-    this.brave = this.tucked > 0.6 && this.nerve > 0
-    if (this.brave) this.nerve = Math.max(0, this.nerve - dt / T.lasts)
+    // Boost, which puts them down behind the screen. It can't start until the knee is up, or a long corner would fill it and empty it by turns.
+    this.boosting = boost > 0 && this.charge > 0 && this.v > 2 && !brake && (this.boosting || !this.knee)
+    if (this.boosting) this.charge = Math.max(0, this.charge - dt / B.lasts)
+    this.tucked += clamp((this.boosting ? 1 : 0) - this.tucked, -6 * dt, 6 * dt)
 
     // Brakes and throttle.
-    const top = this.top * (1 + ((this.brave ? T.brave : T.top) - 1) * this.tucked) * (this.grass ? 0.6 : 1) * (1 + BIKE.tow.top * this.tow)
+    const top = this.top * (1 + (B.top - 1) * this.tucked) * (this.grass ? 0.6 : 1) * (1 + BIKE.tow.top * this.tow)
     if (brake > 0) this.v = this.v > 0.3 ? Math.max(0, this.v - BIKE.braking * brake * (1 - 0.4 * over) * dt) : Math.max(-BIKE.paddle, this.v - 5 * dt)
     else if (throttle > 0) {
       const left = Math.max(0, 1 - (Math.max(0, this.v) / top) ** 2)
-      const push = BIKE.accel * this.def.accel * (0.55 + 0.45 * this.power) * throttle * left * 1.3 + (this.brave ? T.shove : T.push) * this.tucked * left * 1.4 + BIKE.tow.push * this.tow * left
+      const push = BIKE.accel * this.def.accel * (0.55 + 0.45 * this.power) * throttle * left * 1.3 + B.push * this.tucked * left * 1.4 + BIKE.tow.push * this.tow * left
       this.v += (this.v < 0 ? BIKE.braking : push) * dt
     } else this.v -= Math.sign(this.v) * Math.min(speed, 5 * dt)
     if (this.v > top) this.v = Math.max(top, this.v - (this.grass ? 22 : 8) * dt)
     if (this.v > 1) this.v -= BIKE.hill * this.slope * dt
 
     // Tipping it over. It comes up quicker than it goes down, it's slower at speed, and the brakes stand it up a bit.
-    const want = steer * (1 - (1 - T.lean) * this.tucked) * (1 - 0.25 * brake), up = Math.abs(want) < over || want * this.lean < 0
+    const want = steer * (1 - (1 - B.lean) * this.tucked) * (1 - 0.25 * brake), up = Math.abs(want) < over || want * this.lean < 0
     const rate = BIKE.lean * this.def.lean * (up ? 1.5 : 1) * (1.15 - 0.35 * Math.min(1, speed / BIKE.top))
     this.lean += clamp(want - this.lean, -rate * dt, rate * dt)
     this.yaw = wrap(this.yaw - this.lean * this.turning * Math.sign(this.v || 1) * dt)
@@ -152,7 +150,7 @@ export class Bike {
     // Knee down.
     const knee = over > BIKE.knee.lean && this.v > BIKE.knee.speed && !this.grass && this.tucked < 0.3
     this.knee = knee ? Math.sign(this.lean) : 0
-    if (knee) { this.scraped += dt; this.nerve = Math.min(1, this.nerve + T.fill * dt) }
+    if (knee) { this.scraped += dt; this.charge = Math.min(1, this.charge + B.fill * dt) }
 
     this.move(dt)
     if (this.wash >= 1) this.fall(brake > 0 ? 'brakes' : 'grass')
@@ -168,7 +166,7 @@ export class Bike {
   /** Off it comes. Whoever was on it is fine. */
   fall(oops: Oops) {
     if (this.down > 0) return
-    Object.assign(this, { down: BIKE.fall.time, side: Math.sign(this.lean) || 1, oops, tucked: 0, brave: false, knee: 0, braking: false, throttle: 0, nerve: this.nerve * 0.5, wash: 0, tow: 0 })
+    Object.assign(this, { down: BIKE.fall.time, side: Math.sign(this.lean) || 1, oops, tucked: 0, boosting: false, knee: 0, braking: false, throttle: 0, charge: this.charge * 0.5, wash: 0, tow: 0 })
     this.falls++
   }
   /** Sliding along beside the bike, and then getting back on it, near enough where it stopped. */

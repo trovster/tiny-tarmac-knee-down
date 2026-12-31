@@ -64,7 +64,7 @@ export class UI {
           <div class="rivals" role="radiogroup" aria-label="Rivals"><b>Rivals</b>${MANNERS.map((m, i) => `<label class="pill"><input type="radio" name="manners" value="${i}"><span>${m.name}</span></label>`).join('')}</div>
           <button class="big to-garage"><span>Choose your bike</span> ${icons.right}</button>
         </div>
-        <p class="keys"><span><kbd>← → ↑ ↓</kbd> or <kbd>WASD</kbd> Ride</span><span><kbd>Space</kbd> Tuck in</span><span><kbd>R</kbd> Reset</span></p>
+        <p class="keys"><span><kbd>← → ↑ ↓</kbd> or <kbd>WASD</kbd> Ride</span><span><kbd>B</kbd> Boost</span><span><kbd>R</kbd> Reset</span></p>
       </section>
       <section class="garage" aria-label="Garage">
         <button class="back" aria-label="Back to the tracks">${icons.back}</button>
@@ -82,14 +82,14 @@ export class UI {
         <div class="card place"><b></b><span class="lap"></span></div>
         <div class="card time"><b>0:00.00</b><span class="best"></span></div>
         <div class="map" aria-hidden="true"></div>
-        <div class="gauge" role="meter" aria-label="Nerve" aria-valuemin="0" aria-valuemax="100"><i></i><span>Nerve</span></div>
+        <div class="gauge" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100"><i></i><span>Boost</span></div>
         <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="toast" role="status" aria-live="polite"></div>
       </section>
       <nav class="tools" aria-label="Game controls"><button class="mute"></button><button class="pause" aria-label="Pause">${icons.pause}</button></nav>
       <div class="touch-controls">
         <div class="steer">${pad('left', 'Lean left', icons.left)}${pad('right', 'Lean right', icons.right)}</div>
-        <div class="pedals">${pad('tuck', 'Tuck in', icons.boost, 'Tuck')}${pad('brake', 'Brake', icons.stop, 'Brake')}${pad('throttle', 'Go', icons.up, 'Go')}</div>
+        <div class="pedals">${pad('boost', 'Boost', icons.boost, 'Boost')}${pad('brake', 'Brake', icons.stop, 'Brake')}${pad('throttle', 'Go', icons.up, 'Go')}</div>
         <div class="rescue">${pad('reset', 'Back to the middle of the road', icons.reset)}</div>
       </div>
       <section class="sheet paused" aria-label="Paused" hidden><div>
@@ -224,8 +224,8 @@ export class UI {
     this.text('.place b', ordinal(race.place)); this.text('.lap', `Lap ${race.lap}/${race.laps}`)
     this.text('.time b', clock(race.player.finish || race.time)); this.text('.best', race.bestLap ? `Best ${clock(race.bestLap)}` : '')
     const g = this.$('.gauge')
-    g.style.setProperty('--charge', String(bike.nerve)); g.classList.toggle('full', bike.nerve >= 1); g.classList.toggle('on', bike.brave); g.classList.toggle('filling', !!bike.knee && bike.nerve < 1); g.classList.toggle('wash', bike.wash > 0.3)
-    const percent = String(Math.round(bike.nerve * 10) * 10); if (g.ariaValueNow !== percent) g.ariaValueNow = percent
+    g.style.setProperty('--charge', String(bike.charge)); g.classList.toggle('full', bike.charge >= 1); g.classList.toggle('on', bike.boosting); g.classList.toggle('filling', !!bike.knee && bike.charge < 1); g.classList.toggle('wash', bike.wash > 0.3)
+    const percent = String(Math.round(bike.charge * 10) * 10); if (g.ariaValueNow !== percent) g.ariaValueNow = percent
     race.racers.forEach((r, i) => this.dots[i].setAttribute('transform', `translate(${r.bike.x.toFixed(1)} ${r.bike.z.toFixed(1)})`))
   }
 }
