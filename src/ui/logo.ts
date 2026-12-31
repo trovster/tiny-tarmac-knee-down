@@ -35,7 +35,7 @@ export const ICON = `
 /** Where they stand on the logo: the flag is in the same place on every racing game, and stays inside the end of the slab under it. */
 const BIKE_AT = 'translate(561 9) scale(.96)', FLAG_AT = 'translate(860 34) scale(.95)'
 /** The title lockup: Tiny Tarmac's road-sign slabs with the bike and the chequered flag, and a plate for the game's name. */
-export const LOGO = `<svg class="logo-art" viewBox="0 -4 1000 604" role="img" aria-label="Tiny Tarmac: Knee Down">
+export const LOGO = `<svg class="logo-art" viewBox="0 -28 1000 628" role="img" aria-label="Tiny Tarmac: Knee Down">
   <g transform="rotate(-3 500 300)">
     <g fill="#fff" stroke="#fff" stroke-width="34" stroke-linejoin="round"><path d="M78 66h432l-22 146H56zM52 200h922l-34 224H18z"/><g transform="${FLAG_AT}"><path d="${cloth(0, 1, 0, 1)}"/><path d="${POLE}" stroke-width="50" stroke-linecap="round"/></g><g transform="${BIKE_AT}">${OUTLINE}<path d="M42 160h156v36H42z"/></g><path d="M196 414h610l-14 102H182z"/></g>
     <path fill="#26272d" d="M78 66h432l-22 146H56zM52 200h922l-34 224H18z"/>

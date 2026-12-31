@@ -57,7 +57,7 @@ for (const [file, size, fill] of [['favicon-32', 32, 1], ['apple-touch-icon', 18
   await shot(`ui/${file}.png`)
 }
 // 2. Logo: the title lockup, on its own and transparent.
-await page(`<style>${face}body{margin:0}svg{display:block;width:100vw}</style>${LOGO}`, 1500, 906, true)
+await page(`<style>${face}body{margin:0}svg{display:block;width:100vw}</style>${LOGO}`, 1500, 942, true)
 await shot('ui/logo.webp', 'webp', 90)
 // 3. The game itself, posed: six bikes leaning out of the last corner of Seagull Point, with the beach behind them. On its own, then as the social card with the logo over it.
 const server = await createServer({ root: ROOT, logLevel: 'warn', server: { port: 0, hmr: false } })
