@@ -54,7 +54,7 @@ Each track has three stars, for winning against three kinds of rival. A harder w
 | Lean | ← → or A D | Left thumb |
 | Go | ↑ or W | Go |
 | Brake | ↓ or S | Brake |
-| Boost | B or Space | Boost |
+| Boost | B | Boost |
 | Back to the middle of the road | R | ↻ |
 | Pause / mute | P or Escape / M | Buttons |
 

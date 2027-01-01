@@ -4,7 +4,7 @@ export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'boost' | 'reset
 const KEYS: Record<string, Control> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'throttle', KeyW: 'throttle', ArrowDown: 'brake', KeyS: 'brake',
-  Space: 'boost', KeyB: 'boost', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute',
+  KeyB: 'boost', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute',
 }
 
 /** Keys and pointers are separate sources, so releasing one finger never releases another. */
